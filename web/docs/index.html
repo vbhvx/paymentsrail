@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Docs | Payments Rail (simulation)</title>
+<meta name="description" content="Quick start, authentication, API reference and testing for the simulated Payments Rail.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@400..700&family=Funnel+Sans:wght@400..600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/site.css">
+</head>
+<body>
+<header class="top"><div class="wrap bar">
+<a class="logo" href="/"><i aria-hidden="true">R</i>Payments Rail</a>
+<nav aria-label="Main"><a href="/explore/">Explore</a><a href="/pricing/">Pricing</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/docs/" aria-current="page">Docs</a></nav>
+<a class="btn" href="/console/">Open console</a>
+</div></header>
+<main class="wrap page">
+
+<h1>Documentation</h1>
+<nav class="toc" aria-label="On this page"><a href="#quick-start">Quick start</a> <a href="#config">Configuration</a> <a href="#auth">Authentication</a> <a href="#api">API reference</a> <a href="#deploy">Deployment</a> <a href="#testing">Testing</a></nav>
+<h2 id="quick-start">Quick start</h2>
+<pre>npm install
+eval "$(bash scripts/pg-local.sh start)"
+npm run migrate
+npm run seed        # creates a merchant and prints its API key
+npm run dev         # API on :8601, bank, receiver, worker</pre>
+<pre>curl -X POST http://127.0.0.1:8601/v1/accounts \
+  -H "Authorization: Bearer prk_..." -H "content-type: application/json" \
+  -d '{"name":"Customer","currency":"USD"}'</pre>
+<h2 id="config">Configuration</h2>
+<p>Environment variables: <code>DATABASE_URL</code>, <code>ADMIN_TOKEN</code> (operator token), <code>WEB_DIR</code>, <code>LOG</code>. See the README for the full list.</p>
+<h2 id="auth">Authentication</h2>
+<p>Merchants send <code>Authorization: Bearer prk_&lt;prefix&gt;_&lt;secret&gt;</code> on <code>/v1</code>. Only the prefix and a SHA-256 digest of the secret are stored; the full key is shown once at creation. Keys carry scopes (<code>read</code>, <code>write</code>, <code>refund</code>). A key with <code>write</code> can create keys no stronger than itself and revoke the merchant's keys, on <code>GET/POST /v1/keys</code> and <code>POST /v1/keys/:id/revoke</code>. Operators use <code>ADMIN_TOKEN</code> on <code>/admin</code>.</p>
+<h2 id="api">API reference</h2>
+<table><thead><tr><th>Endpoint</th><th>Scope</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>POST/GET /v1/accounts</code></td><td>write, read</td><td>customer accounts</td></tr>
+<tr><td><code>POST /v1/accounts/:id/topups</code></td><td>write</td><td>needs Idempotency-Key</td></tr>
+<tr><td><code>POST/GET /v1/payments</code></td><td>write, read</td><td>needs Idempotency-Key</td></tr>
+<tr><td><code>POST /v1/payments/:id/refunds</code></td><td>refund</td><td>partial or full</td></tr>
+<tr><td><code>GET /v1/balance</code></td><td>read</td><td>merchant balance</td></tr>
+<tr><td><code>POST/GET /v1/webhook_endpoints</code></td><td>write, read</td><td>signing secret shown once</td></tr>
+<tr><td><code>GET/POST /v1/keys</code>, <code>POST /v1/keys/:id/revoke</code></td><td>read, write</td><td>own keys only</td></tr>
+</tbody></table>
+<p>Errors are <code>{"error":{"code","message","request_id"}}</code>. The full reference is <code>docs/api.md</code> in the repository.</p>
+<h2 id="deploy">Deployment</h2>
+<p><code>npm run build</code> compiles the API and builds this site into <code>dist/web</code>, which the API serves. The API, bank, receiver and worker run as separate processes against Postgres. There is no hosted deployment; this is a simulation.</p>
+<h2 id="testing">Testing</h2>
+<p><code>npm test</code> runs the suites against a throwaway Postgres (<code>TEST_DATABASE_URL</code>). <code>npm run drill:all</code> runs the failure drills.</p>
+</main>
+<section class="cta"><div class="wrap">
+<h2>Try it against the simulation</h2>
+<p>No real money, cards or bank. Open the console, sign in with an API key and create or revoke keys.</p>
+<a class="btn" href="/console/">Open the console</a> <a class="btn btn--ghost" href="/docs/">Read the docs</a>
+</div></section>
+<footer class="foot"><div class="wrap">Payments Rail is a simulation. <a href="/">Home</a> · <a href="/explore/">Explore</a> · <a href="/pricing/">Pricing</a> · <a href="/about/">About</a> · <a href="/contact/">Contact</a> · <a href="/docs/">Docs</a></div></footer>
+</body>
+</html>
