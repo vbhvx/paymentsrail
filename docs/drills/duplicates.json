@@ -1,0 +1,158 @@
+{
+  "drill": "duplicates",
+  "what": "send the same payment 50 times in parallel (5 rounds)",
+  "ok": true,
+  "duration_s": 0.8,
+  "ran_at": "2026-12-16T05:05:56.110Z",
+  "env": {},
+  "facts": {
+    "rounds": [
+      {
+        "round": 0,
+        "statuses": {
+          "201": 1,
+          "409": 49
+        },
+        "payments": 1,
+        "ledger_transactions": 1,
+        "bank_lines": 1,
+        "distinct_ids_returned": 1
+      },
+      {
+        "round": 1,
+        "statuses": {
+          "201": 1,
+          "409": 49
+        },
+        "payments": 1,
+        "ledger_transactions": 1,
+        "bank_lines": 1,
+        "distinct_ids_returned": 1
+      },
+      {
+        "round": 2,
+        "statuses": {
+          "201": 1,
+          "409": 49
+        },
+        "payments": 1,
+        "ledger_transactions": 1,
+        "bank_lines": 1,
+        "distinct_ids_returned": 1
+      },
+      {
+        "round": 3,
+        "statuses": {
+          "201": 1,
+          "409": 49
+        },
+        "payments": 1,
+        "ledger_transactions": 1,
+        "bank_lines": 1,
+        "distinct_ids_returned": 1
+      },
+      {
+        "round": 4,
+        "statuses": {
+          "201": 1,
+          "409": 49
+        },
+        "payments": 1,
+        "ledger_transactions": 1,
+        "bank_lines": 1,
+        "distinct_ids_returned": 1
+      }
+    ]
+  },
+  "checks": [
+    {
+      "name": "round 0: 50 requests -> 1 payment, 1 ledger transaction, 1 bank line",
+      "ok": true,
+      "detail": {
+        "statuses": {
+          "201": 1,
+          "409": 49
+        },
+        "payments": 1,
+        "ledger": 1,
+        "bankLines": 1
+      }
+    },
+    {
+      "name": "round 1: 50 requests -> 1 payment, 1 ledger transaction, 1 bank line",
+      "ok": true,
+      "detail": {
+        "statuses": {
+          "201": 1,
+          "409": 49
+        },
+        "payments": 1,
+        "ledger": 1,
+        "bankLines": 1
+      }
+    },
+    {
+      "name": "round 2: 50 requests -> 1 payment, 1 ledger transaction, 1 bank line",
+      "ok": true,
+      "detail": {
+        "statuses": {
+          "201": 1,
+          "409": 49
+        },
+        "payments": 1,
+        "ledger": 1,
+        "bankLines": 1
+      }
+    },
+    {
+      "name": "round 3: 50 requests -> 1 payment, 1 ledger transaction, 1 bank line",
+      "ok": true,
+      "detail": {
+        "statuses": {
+          "201": 1,
+          "409": 49
+        },
+        "payments": 1,
+        "ledger": 1,
+        "bankLines": 1
+      }
+    },
+    {
+      "name": "round 4: 50 requests -> 1 payment, 1 ledger transaction, 1 bank line",
+      "ok": true,
+      "detail": {
+        "statuses": {
+          "201": 1,
+          "409": 49
+        },
+        "payments": 1,
+        "ledger": 1,
+        "bankLines": 1
+      }
+    },
+    {
+      "name": "invariant checker",
+      "ok": true,
+      "detail": {
+        "payments": 5,
+        "payments_succeeded": 5,
+        "payments_pending": 0,
+        "refunds": 0,
+        "ledger_transactions": 6,
+        "ledger_entries": 12,
+        "events": 5,
+        "ledger_sum": 0
+      }
+    }
+  ],
+  "invariants": {
+    "payments": 5,
+    "payments_succeeded": 5,
+    "payments_pending": 0,
+    "refunds": 0,
+    "ledger_transactions": 6,
+    "ledger_entries": 12,
+    "events": 5,
+    "ledger_sum": 0
+  }
+}

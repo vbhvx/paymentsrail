@@ -1,0 +1,121 @@
+{
+  "drill": "bank-outage",
+  "what": "bank returns 503, is killed, hangs; recovery and retries",
+  "ok": true,
+  "duration_s": 11.2,
+  "ran_at": "2026-12-16T05:07:06.670Z",
+  "env": {
+    "BANK_TIMEOUT_MS": "800",
+    "RECOVER_OLDER_THAN_MS": "1500",
+    "RECOVER_EVERY_MS": "500",
+    "IDEM_LOCK_TTL_MS": "2000"
+  },
+  "facts": {
+    "outage_503": {
+      "payments": 20,
+      "ledger_tx_added_during_outage": 0,
+      "retried_ok": 20
+    },
+    "recovery_pending_after_hang_ms": "resolved within the 20 s wait (RECOVER_OLDER_THAN_MS=1500, RECOVER_EVERY_MS=500)"
+  },
+  "checks": [
+    {
+      "name": "bank 503: all 20 payments answer 503 bank_unavailable; ledger unchanged; no holds left",
+      "ok": true,
+      "detail": {
+        "statuses": [
+          503,
+          503,
+          503,
+          503,
+          503,
+          503,
+          503,
+          503,
+          503,
+          503,
+          503,
+          503,
+          503,
+          503,
+          503,
+          503,
+          503,
+          503,
+          503,
+          503
+        ]
+      }
+    },
+    {
+      "name": "after recovery, retrying the same 20 keys charges each exactly once (and replays thereafter)",
+      "ok": true
+    },
+    {
+      "name": "bank process down: 10 payments answer 503, nothing pending",
+      "ok": true,
+      "detail": {
+        "statuses": [
+          503,
+          503,
+          503,
+          503,
+          503,
+          503,
+          503,
+          503,
+          503,
+          503
+        ]
+      }
+    },
+    {
+      "name": "bank back: the same keys succeed once",
+      "ok": true
+    },
+    {
+      "name": "bank hang: payments answer 202 pending (outcome unknown), funds held",
+      "ok": true
+    },
+    {
+      "name": "recovery resolves them as failed bank_no_record and voids the references at the bank",
+      "ok": true
+    },
+    {
+      "name": "the hung requests never captured a voided reference",
+      "ok": true
+    },
+    {
+      "name": "retrying the same keys succeeds once each",
+      "ok": true
+    },
+    {
+      "name": "lost bank responses: 202, then recovery commits them as succeeded from the bank's record; retries replay the same payment",
+      "ok": true
+    },
+    {
+      "name": "invariant checker",
+      "ok": true,
+      "detail": {
+        "payments": 75,
+        "payments_succeeded": 40,
+        "payments_pending": 0,
+        "refunds": 0,
+        "ledger_transactions": 41,
+        "ledger_entries": 82,
+        "events": 75,
+        "ledger_sum": 0
+      }
+    }
+  ],
+  "invariants": {
+    "payments": 75,
+    "payments_succeeded": 40,
+    "payments_pending": 0,
+    "refunds": 0,
+    "ledger_transactions": 41,
+    "ledger_entries": 82,
+    "events": 75,
+    "ledger_sum": 0
+  }
+}

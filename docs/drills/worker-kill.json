@@ -1,0 +1,81 @@
+{
+  "drill": "worker-kill",
+  "what": "SIGKILL the worker mid-delivery of 120 events; restart",
+  "ok": true,
+  "duration_s": 20.6,
+  "ran_at": "2026-12-16T05:06:50.078Z",
+  "env": {
+    "WORKER_CONCURRENCY": "8"
+  },
+  "facts": {
+    "events": 120,
+    "running_jobs_at_kill": 8,
+    "delivered_unique_before_kill": 64,
+    "all_delivered_after_restart_ms": 16559,
+    "receiver": {
+      "mode": {
+        "mode": "timeout",
+        "delay_ms": 150
+      },
+      "requests": 128,
+      "verified": 128,
+      "rejected": 0,
+      "answered_500": 0,
+      "duplicates": 8,
+      "unique_events": 120
+    },
+    "duplicate_deliveries_deduped": 8
+  },
+  "checks": [
+    {
+      "name": "killed with deliveries in flight",
+      "ok": true,
+      "detail": {
+        "inFlight": 8
+      }
+    },
+    {
+      "name": "all 120 deliveries reach 'delivered' after the restart",
+      "ok": true,
+      "detail": {
+        "pending": 0,
+        "delivering": 0,
+        "retrying": 0,
+        "delivered": 120,
+        "dead": 0,
+        "cancelled": 0
+      }
+    },
+    {
+      "name": "the receiver processed every event exactly once (dedupe by event id)",
+      "ok": true,
+      "detail": {
+        "unique_events": 120
+      }
+    },
+    {
+      "name": "invariant checker (settled)",
+      "ok": true,
+      "detail": {
+        "payments": 120,
+        "payments_succeeded": 118,
+        "payments_pending": 0,
+        "refunds": 0,
+        "ledger_transactions": 119,
+        "ledger_entries": 238,
+        "events": 120,
+        "ledger_sum": 0
+      }
+    }
+  ],
+  "invariants": {
+    "payments": 120,
+    "payments_succeeded": 118,
+    "payments_pending": 0,
+    "refunds": 0,
+    "ledger_transactions": 119,
+    "ledger_entries": 238,
+    "events": 120,
+    "ledger_sum": 0
+  }
+}

@@ -1,0 +1,418 @@
+{
+  "ran_at": "2026-12-16T05:01:45.810Z",
+  "setup": {
+    "machine": {
+      "cpu": "Apple M5",
+      "cores": 10,
+      "memory_gb": 16,
+      "os": "darwin 27.0.0",
+      "node": "v26.12.1",
+      "postgres": "16.15 (Homebrew)"
+    },
+    "topology": "API (1 Node process, pg pool 40), simulated bank (1 Node process, pg pool 20), Postgres 16 on a unix socket, load generator: all on the same laptop",
+    "postgres_config": "initdb defaults except max_connections=300; fsync on; no tuning",
+    "logging": "API and bank at warn level",
+    "method": "closed loop, 10 s per step, fresh Idempotency-Key per payment, rate limit and quota set high enough never to trigger; every step on a fresh database and a fresh process stack; CPU sampled once mid-step with ps (% of one core)"
+  },
+  "results": [
+    {
+      "scenario": "one-merchant",
+      "concurrency": 1,
+      "seconds": 10,
+      "requests": 4540,
+      "ok": 4540,
+      "throughput_rps": 453,
+      "p50_ms": 1.7,
+      "p95_ms": 5.5,
+      "p99_ms": 7.4,
+      "max_ms": 27.2,
+      "non_2xx": {},
+      "client_errors": 0,
+      "cpu_pct_mid_step": {
+        "api": 19,
+        "bank": 6,
+        "postgres": 39
+      }
+    },
+    {
+      "scenario": "one-merchant",
+      "concurrency": 4,
+      "seconds": 10,
+      "requests": 10504,
+      "ok": 10504,
+      "throughput_rps": 1047,
+      "p50_ms": 3.3,
+      "p95_ms": 7.2,
+      "p99_ms": 11,
+      "max_ms": 35.1,
+      "non_2xx": {},
+      "client_errors": 0,
+      "cpu_pct_mid_step": {
+        "api": 57,
+        "bank": 16,
+        "postgres": 180
+      }
+    },
+    {
+      "scenario": "one-merchant",
+      "concurrency": 16,
+      "seconds": 10,
+      "requests": 14331,
+      "ok": 14331,
+      "throughput_rps": 1428,
+      "p50_ms": 9.2,
+      "p95_ms": 19.1,
+      "p99_ms": 31.5,
+      "max_ms": 265.2,
+      "non_2xx": {},
+      "client_errors": 0,
+      "cpu_pct_mid_step": {
+        "api": 54,
+        "bank": 18,
+        "postgres": 268
+      }
+    },
+    {
+      "scenario": "one-merchant",
+      "concurrency": 32,
+      "seconds": 10,
+      "requests": 9526,
+      "ok": 9526,
+      "throughput_rps": 948,
+      "p50_ms": 27.4,
+      "p95_ms": 77,
+      "p99_ms": 115.5,
+      "max_ms": 239.5,
+      "non_2xx": {},
+      "client_errors": 0,
+      "cpu_pct_mid_step": {
+        "api": 54,
+        "bank": 14,
+        "postgres": 461
+      }
+    },
+    {
+      "scenario": "one-merchant",
+      "concurrency": 64,
+      "seconds": 10.4,
+      "requests": 5764,
+      "ok": 5764,
+      "throughput_rps": 557,
+      "p50_ms": 88.8,
+      "p95_ms": 277.4,
+      "p99_ms": 449.5,
+      "max_ms": 659.1,
+      "non_2xx": {},
+      "client_errors": 0,
+      "cpu_pct_mid_step": {
+        "api": 48,
+        "bank": 14,
+        "postgres": 707
+      }
+    },
+    {
+      "scenario": "one-merchant",
+      "concurrency": 128,
+      "seconds": 10.3,
+      "requests": 6024,
+      "ok": 6024,
+      "throughput_rps": 586,
+      "p50_ms": 196.7,
+      "p95_ms": 424.9,
+      "p99_ms": 547.1,
+      "max_ms": 1039.6,
+      "non_2xx": {},
+      "client_errors": 0,
+      "cpu_pct_mid_step": {
+        "api": 48,
+        "bank": 16,
+        "postgres": 580
+      }
+    },
+    {
+      "scenario": "one-merchant",
+      "concurrency": 256,
+      "seconds": 10.3,
+      "requests": 7969,
+      "ok": 7969,
+      "throughput_rps": 775,
+      "p50_ms": 330.1,
+      "p95_ms": 482.6,
+      "p99_ms": 567.9,
+      "max_ms": 788,
+      "non_2xx": {},
+      "client_errors": 0,
+      "cpu_pct_mid_step": {
+        "api": 59,
+        "bank": 17,
+        "postgres": 578
+      }
+    },
+    {
+      "scenario": "many-merchants",
+      "concurrency": 1,
+      "seconds": 10,
+      "requests": 6294,
+      "ok": 6294,
+      "throughput_rps": 628,
+      "p50_ms": 1.5,
+      "p95_ms": 1.9,
+      "p99_ms": 2.6,
+      "max_ms": 25.7,
+      "non_2xx": {},
+      "client_errors": 0,
+      "cpu_pct_mid_step": {
+        "api": 27,
+        "bank": 7,
+        "postgres": 60
+      }
+    },
+    {
+      "scenario": "many-merchants",
+      "concurrency": 4,
+      "seconds": 10,
+      "requests": 13015,
+      "ok": 13015,
+      "throughput_rps": 1298,
+      "p50_ms": 2.8,
+      "p95_ms": 5.1,
+      "p99_ms": 6.1,
+      "max_ms": 29.4,
+      "non_2xx": {},
+      "client_errors": 0,
+      "cpu_pct_mid_step": {
+        "api": 64,
+        "bank": 16,
+        "postgres": 241
+      }
+    },
+    {
+      "scenario": "many-merchants",
+      "concurrency": 16,
+      "seconds": 10,
+      "requests": 18442,
+      "ok": 18442,
+      "throughput_rps": 1837,
+      "p50_ms": 8.3,
+      "p95_ms": 11.9,
+      "p99_ms": 13.9,
+      "max_ms": 40.9,
+      "non_2xx": {},
+      "client_errors": 0,
+      "cpu_pct_mid_step": {
+        "api": 103,
+        "bank": 35,
+        "postgres": 511
+      }
+    },
+    {
+      "scenario": "many-merchants",
+      "concurrency": 32,
+      "seconds": 10,
+      "requests": 18187,
+      "ok": 18187,
+      "throughput_rps": 1810,
+      "p50_ms": 16.8,
+      "p95_ms": 24.2,
+      "p99_ms": 27.8,
+      "max_ms": 55.9,
+      "non_2xx": {},
+      "client_errors": 0,
+      "cpu_pct_mid_step": {
+        "api": 108,
+        "bank": 35,
+        "postgres": 576
+      }
+    },
+    {
+      "scenario": "many-merchants",
+      "concurrency": 64,
+      "seconds": 10.1,
+      "requests": 17574,
+      "ok": 17574,
+      "throughput_rps": 1746,
+      "p50_ms": 36.1,
+      "p95_ms": 48.7,
+      "p99_ms": 53.5,
+      "max_ms": 69.6,
+      "non_2xx": {},
+      "client_errors": 0,
+      "cpu_pct_mid_step": {
+        "api": 98,
+        "bank": 31,
+        "postgres": 511
+      }
+    },
+    {
+      "scenario": "many-merchants",
+      "concurrency": 128,
+      "seconds": 10.1,
+      "requests": 16734,
+      "ok": 16734,
+      "throughput_rps": 1655,
+      "p50_ms": 70.4,
+      "p95_ms": 112.8,
+      "p99_ms": 177.4,
+      "max_ms": 206.3,
+      "non_2xx": {},
+      "client_errors": 0,
+      "cpu_pct_mid_step": {
+        "api": 101,
+        "bank": 31,
+        "postgres": 571
+      }
+    },
+    {
+      "scenario": "many-merchants",
+      "concurrency": 256,
+      "seconds": 10.2,
+      "requests": 15453,
+      "ok": 15453,
+      "throughput_rps": 1515,
+      "p50_ms": 165.4,
+      "p95_ms": 214.7,
+      "p99_ms": 241.5,
+      "max_ms": 268.4,
+      "non_2xx": {},
+      "client_errors": 0,
+      "cpu_pct_mid_step": {
+        "api": 97,
+        "bank": 28,
+        "postgres": 448
+      }
+    },
+    {
+      "scenario": "read",
+      "concurrency": 1,
+      "seconds": 10,
+      "requests": 20360,
+      "ok": 20360,
+      "throughput_rps": 2031,
+      "p50_ms": 0.5,
+      "p95_ms": 0.6,
+      "p99_ms": 0.7,
+      "max_ms": 25.7,
+      "non_2xx": {},
+      "client_errors": 0,
+      "cpu_pct_mid_step": {
+        "api": 21,
+        "bank": 0,
+        "postgres": 63
+      }
+    },
+    {
+      "scenario": "read",
+      "concurrency": 4,
+      "seconds": 10,
+      "requests": 50059,
+      "ok": 50059,
+      "throughput_rps": 4989,
+      "p50_ms": 0.8,
+      "p95_ms": 1,
+      "p99_ms": 1.8,
+      "max_ms": 33.8,
+      "non_2xx": {},
+      "client_errors": 0,
+      "cpu_pct_mid_step": {
+        "api": 66,
+        "bank": 0,
+        "postgres": 249
+      }
+    },
+    {
+      "scenario": "read",
+      "concurrency": 16,
+      "seconds": 10,
+      "requests": 56776,
+      "ok": 56776,
+      "throughput_rps": 5656,
+      "p50_ms": 2.7,
+      "p95_ms": 3.9,
+      "p99_ms": 4.8,
+      "max_ms": 41.9,
+      "non_2xx": {},
+      "client_errors": 0,
+      "cpu_pct_mid_step": {
+        "api": 89,
+        "bank": 0,
+        "postgres": 576
+      }
+    },
+    {
+      "scenario": "read",
+      "concurrency": 32,
+      "seconds": 10,
+      "requests": 56643,
+      "ok": 56643,
+      "throughput_rps": 5640,
+      "p50_ms": 5.4,
+      "p95_ms": 8,
+      "p99_ms": 9.3,
+      "max_ms": 44.8,
+      "non_2xx": {},
+      "client_errors": 0,
+      "cpu_pct_mid_step": {
+        "api": 90,
+        "bank": 0,
+        "postgres": 575
+      }
+    },
+    {
+      "scenario": "read",
+      "concurrency": 64,
+      "seconds": 10,
+      "requests": 53904,
+      "ok": 53904,
+      "throughput_rps": 5364,
+      "p50_ms": 11.7,
+      "p95_ms": 15.4,
+      "p99_ms": 18,
+      "max_ms": 52.8,
+      "non_2xx": {},
+      "client_errors": 0,
+      "cpu_pct_mid_step": {
+        "api": 89,
+        "bank": 0,
+        "postgres": 563
+      }
+    },
+    {
+      "scenario": "read",
+      "concurrency": 128,
+      "seconds": 10.1,
+      "requests": 51780,
+      "ok": 51780,
+      "throughput_rps": 5148,
+      "p50_ms": 24.1,
+      "p95_ms": 31.3,
+      "p99_ms": 38.8,
+      "max_ms": 64.9,
+      "non_2xx": {},
+      "client_errors": 0,
+      "cpu_pct_mid_step": {
+        "api": 94,
+        "bank": 0,
+        "postgres": 615
+      }
+    },
+    {
+      "scenario": "read",
+      "concurrency": 256,
+      "seconds": 10.1,
+      "requests": 51431,
+      "ok": 51431,
+      "throughput_rps": 5100,
+      "p50_ms": 48.8,
+      "p95_ms": 59.7,
+      "p99_ms": 66.7,
+      "max_ms": 95.8,
+      "non_2xx": {},
+      "client_errors": 0,
+      "cpu_pct_mid_step": {
+        "api": 88,
+        "bank": 0,
+        "postgres": 506
+      }
+    }
+  ]
+}

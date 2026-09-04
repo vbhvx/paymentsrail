@@ -1,0 +1,199 @@
+{
+  "drill": "kill",
+  "what": "SIGKILL the API at each crash point and at random under load; restart; retry",
+  "ok": true,
+  "duration_s": 22.7,
+  "ran_at": "2026-12-16T05:06:24.111Z",
+  "env": {
+    "IDEM_LOCK_TTL_MS": "2000",
+    "RECOVER_OLDER_THAN_MS": "1500",
+    "RECOVER_EVERY_MS": "500",
+    "BANK_TIMEOUT_MS": "1500"
+  },
+  "facts": {
+    "crash_points": [
+      {
+        "point": "after_idem_claim",
+        "process_exit": "SIGKILL",
+        "client_saw": "other side closed",
+        "state_after_crash": [],
+        "retry_status": 201,
+        "recovered_in_ms": 1852,
+        "payments": [
+          "succeeded"
+        ]
+      },
+      {
+        "point": "after_pending",
+        "process_exit": "SIGKILL",
+        "client_saw": "other side closed",
+        "state_after_crash": [
+          "pending"
+        ],
+        "retry_status": 201,
+        "recovered_in_ms": 1853,
+        "payments": [
+          "failed:bank_no_record",
+          "succeeded"
+        ]
+      },
+      {
+        "point": "after_bank",
+        "process_exit": "SIGKILL",
+        "client_saw": "other side closed",
+        "state_after_crash": [
+          "pending"
+        ],
+        "retry_status": 201,
+        "recovered_in_ms": 1823,
+        "payments": [
+          "succeeded"
+        ]
+      },
+      {
+        "point": "before_finalize_commit",
+        "process_exit": "SIGKILL",
+        "client_saw": "other side closed",
+        "state_after_crash": [
+          "pending"
+        ],
+        "retry_status": 201,
+        "recovered_in_ms": 1827,
+        "payments": [
+          "succeeded"
+        ]
+      }
+    ],
+    "random_kills": {
+      "clients": 16,
+      "requests_sent": 4311,
+      "client_errors_during_kills": 288,
+      "kills": [
+        {
+          "at_sent": 1292,
+          "pending_rows_at_kill": 9
+        },
+        {
+          "at_sent": 2126,
+          "pending_rows_at_kill": 8
+        },
+        {
+          "at_sent": 3690,
+          "pending_rows_at_kill": 5
+        }
+      ],
+      "keys_retried_after": 288,
+      "keys_with_success": 4225,
+      "payments_rows": 4312,
+      "conflicts": []
+    }
+  },
+  "checks": [
+    {
+      "name": "crash after_idem_claim: process died, retry got a final answer, exactly one succeeded payment, ledger and event consistent",
+      "ok": true,
+      "detail": {
+        "point": "after_idem_claim",
+        "process_exit": "SIGKILL",
+        "client_saw": "other side closed",
+        "state_after_crash": [],
+        "retry_status": 201,
+        "recovered_in_ms": 1852,
+        "payments": [
+          "succeeded"
+        ]
+      }
+    },
+    {
+      "name": "crash after_pending: process died, retry got a final answer, exactly one succeeded payment, ledger and event consistent",
+      "ok": true,
+      "detail": {
+        "point": "after_pending",
+        "process_exit": "SIGKILL",
+        "client_saw": "other side closed",
+        "state_after_crash": [
+          "pending"
+        ],
+        "retry_status": 201,
+        "recovered_in_ms": 1853,
+        "payments": [
+          "failed:bank_no_record",
+          "succeeded"
+        ]
+      }
+    },
+    {
+      "name": "crash after_bank: process died, retry got a final answer, exactly one succeeded payment, ledger and event consistent",
+      "ok": true,
+      "detail": {
+        "point": "after_bank",
+        "process_exit": "SIGKILL",
+        "client_saw": "other side closed",
+        "state_after_crash": [
+          "pending"
+        ],
+        "retry_status": 201,
+        "recovered_in_ms": 1823,
+        "payments": [
+          "succeeded"
+        ]
+      }
+    },
+    {
+      "name": "crash before_finalize_commit: process died, retry got a final answer, exactly one succeeded payment, ledger and event consistent",
+      "ok": true,
+      "detail": {
+        "point": "before_finalize_commit",
+        "process_exit": "SIGKILL",
+        "client_saw": "other side closed",
+        "state_after_crash": [
+          "pending"
+        ],
+        "retry_status": 201,
+        "recovered_in_ms": 1827,
+        "payments": [
+          "succeeded"
+        ]
+      }
+    },
+    {
+      "name": "random kills under load: no key has two succeeded payments or disagrees with its answer",
+      "ok": true,
+      "detail": {
+        "keys_with_success": 4225,
+        "conflicts": 0
+      }
+    },
+    {
+      "name": "no payment left pending after recovery",
+      "ok": true,
+      "detail": {
+        "pending": 0
+      }
+    },
+    {
+      "name": "invariant checker",
+      "ok": true,
+      "detail": {
+        "payments": 4317,
+        "payments_succeeded": 4229,
+        "payments_pending": 0,
+        "refunds": 0,
+        "ledger_transactions": 4230,
+        "ledger_entries": 8460,
+        "events": 4317,
+        "ledger_sum": 0
+      }
+    }
+  ],
+  "invariants": {
+    "payments": 4317,
+    "payments_succeeded": 4229,
+    "payments_pending": 0,
+    "refunds": 0,
+    "ledger_transactions": 4230,
+    "ledger_entries": 8460,
+    "events": 4317,
+    "ledger_sum": 0
+  }
+}
