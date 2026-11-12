@@ -1,0 +1,99 @@
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+.DS_Store
+.pgdata/
+.stack/
+/.taste-skill/
+/.claude/
+/web/.taste-skill/
+# the design kit is large; only the files the landing page loads are tracked (git add -f)
+/web/public/assets/
+
+# Additional ignore rules (env, media, OS, caches, build)
+# Operating System
+.AppleDouble
+.LSOverride
+Thumbs.db
+Desktop.ini
+
+# Environment & secrets
+.env.local
+.env.*.local
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Images & media
+imgs/
+images/
+img/
+shots/
+screenshots/
+media/
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.gif
+*.svg
+*.ico
+*.bmp
+*.tiff
+*.avif
+*.mp4
+*.mov
+*.avi
+*.webm
+*.mp3
+*.wav
+
+# Dependencies
+.pnp
+.pnp.*
+
+# Build & runtime outputs
+.next/
+out/
+build/
+.turbo/
+.vercel/
+.cache/
+.vitest/
+target/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Local databases, caches, tool workspaces & logs
+.clerk/
+.taste-skill/
+.tmp/
+tmp/
+*.db
+*.sqlite
+*.sqlite3
+*.log
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Editors
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
