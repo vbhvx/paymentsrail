@@ -1,0 +1,54 @@
+{
+  "ran_at": "2026-12-16T05:07:46.739Z",
+  "drills": [
+    {
+      "drill": "duplicates",
+      "ok": true,
+      "duration_s": 0.8,
+      "checks": 6,
+      "failed": []
+    },
+    {
+      "drill": "kill",
+      "ok": true,
+      "duration_s": 22.7,
+      "checks": 7,
+      "failed": []
+    },
+    {
+      "drill": "worker-kill",
+      "ok": true,
+      "duration_s": 20.6,
+      "checks": 4,
+      "failed": []
+    },
+    {
+      "drill": "bank-outage",
+      "ok": true,
+      "duration_s": 11.2,
+      "checks": 10,
+      "failed": []
+    },
+    {
+      "drill": "webhook-down",
+      "ok": true,
+      "duration_s": 17.4,
+      "checks": 4,
+      "failed": []
+    },
+    {
+      "drill": "overdraft",
+      "ok": true,
+      "duration_s": 1.1,
+      "checks": 3,
+      "failed": []
+    },
+    {
+      "drill": "recon",
+      "ok": true,
+      "duration_s": 0.7,
+      "checks": 3,
+      "failed": []
+    }
+  ]
+}

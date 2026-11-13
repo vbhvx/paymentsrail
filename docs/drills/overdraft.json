@@ -1,0 +1,76 @@
+{
+  "drill": "overdraft",
+  "what": "20 parallel payments of 100 against a balance of 1000, fast and slow bank",
+  "ok": true,
+  "duration_s": 1.1,
+  "ran_at": "2026-12-16T05:07:35.739Z",
+  "env": {},
+  "facts": {
+    "fast bank": {
+      "succeeded": 10,
+      "refused_insufficient_funds": 10,
+      "final": {
+        "balance": 0,
+        "held": 0
+      }
+    },
+    "slow bank (400 ms)": {
+      "succeeded": 10,
+      "refused_insufficient_funds": 10,
+      "final": {
+        "balance": 0,
+        "held": 0
+      }
+    }
+  },
+  "checks": [
+    {
+      "name": "fast bank: exactly 10 succeed, 10 refused, balance 0, nothing held",
+      "ok": true,
+      "detail": {
+        "succeeded": 10,
+        "refused_insufficient_funds": 10,
+        "final": {
+          "balance": 0,
+          "held": 0
+        }
+      }
+    },
+    {
+      "name": "slow bank (400 ms): exactly 10 succeed, 10 refused, balance 0, nothing held",
+      "ok": true,
+      "detail": {
+        "succeeded": 10,
+        "refused_insufficient_funds": 10,
+        "final": {
+          "balance": 0,
+          "held": 0
+        }
+      }
+    },
+    {
+      "name": "invariant checker",
+      "ok": true,
+      "detail": {
+        "payments": 40,
+        "payments_succeeded": 20,
+        "payments_pending": 0,
+        "refunds": 0,
+        "ledger_transactions": 22,
+        "ledger_entries": 44,
+        "events": 40,
+        "ledger_sum": 0
+      }
+    }
+  ],
+  "invariants": {
+    "payments": 40,
+    "payments_succeeded": 20,
+    "payments_pending": 0,
+    "refunds": 0,
+    "ledger_transactions": 22,
+    "ledger_entries": 44,
+    "events": 40,
+    "ledger_sum": 0
+  }
+}

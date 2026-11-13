@@ -1,0 +1,105 @@
+{
+  "drill": "webhook-down",
+  "what": "receiver returns 500 until dead-letter, then replay",
+  "ok": true,
+  "duration_s": 17.4,
+  "ran_at": "2026-12-16T05:07:29.371Z",
+  "env": {},
+  "facts": {
+    "receiver_down_ms": 14718,
+    "attempts_per_delivery": 6,
+    "sample_gaps_ms": [
+      337,
+      561,
+      115,
+      2802,
+      2307
+    ],
+    "backoff": "exponential base 500 ms, cap 8 s, full jitter",
+    "after_replay": {
+      "receiver": {
+        "mode": {
+          "mode": "ok"
+        },
+        "requests": 140,
+        "verified": 20,
+        "rejected": 0,
+        "answered_500": 120,
+        "duplicates": 0,
+        "unique_events": 20
+      },
+      "total_attempts": 140
+    }
+  },
+  "checks": [
+    {
+      "name": "all 20 deliveries dead-lettered after 6 attempts each",
+      "ok": true,
+      "detail": {
+        "states": {
+          "pending": 0,
+          "delivering": 0,
+          "retrying": 0,
+          "delivered": 0,
+          "dead": 20,
+          "cancelled": 0
+        },
+        "attempts": 120
+      }
+    },
+    {
+      "name": "replay_dead re-enqueued all dead deliveries and every event was delivered",
+      "ok": true,
+      "detail": {
+        "replayed": 20,
+        "states": {
+          "pending": 0,
+          "delivering": 0,
+          "retrying": 0,
+          "delivered": 20,
+          "dead": 0,
+          "cancelled": 0
+        }
+      }
+    },
+    {
+      "name": "the receiver verified and processed each event exactly once",
+      "ok": true,
+      "detail": {
+        "mode": {
+          "mode": "ok"
+        },
+        "requests": 140,
+        "verified": 20,
+        "rejected": 0,
+        "answered_500": 120,
+        "duplicates": 0,
+        "unique_events": 20
+      }
+    },
+    {
+      "name": "invariant checker (settled)",
+      "ok": true,
+      "detail": {
+        "payments": 20,
+        "payments_succeeded": 19,
+        "payments_pending": 0,
+        "refunds": 0,
+        "ledger_transactions": 20,
+        "ledger_entries": 40,
+        "events": 20,
+        "ledger_sum": 0
+      }
+    }
+  ],
+  "invariants": {
+    "payments": 20,
+    "payments_succeeded": 19,
+    "payments_pending": 0,
+    "refunds": 0,
+    "ledger_transactions": 20,
+    "ledger_entries": 40,
+    "events": 20,
+    "ledger_sum": 0
+  }
+}

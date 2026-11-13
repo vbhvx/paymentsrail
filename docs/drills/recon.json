@@ -1,0 +1,134 @@
+{
+  "drill": "recon",
+  "what": "alter, delete, duplicate and invent bank records; reconcile",
+  "ok": true,
+  "duration_s": 0.7,
+  "ran_at": "2026-12-16T05:07:41.730Z",
+  "env": {},
+  "facts": {
+    "clean": {
+      "matched": 35,
+      "missing_at_bank": 0,
+      "extra_at_bank": 0,
+      "amount_mismatch": 0,
+      "duplicate_at_bank": 0,
+      "unknown_outcome": 0
+    },
+    "after_injection": {
+      "matched": 32,
+      "missing_at_bank": 1,
+      "extra_at_bank": 1,
+      "amount_mismatch": 1,
+      "duplicate_at_bank": 1,
+      "unknown_outcome": 0
+    },
+    "mismatches": [
+      {
+        "bank_ref": "bref_i2crt5qn76zjfec6sat1",
+        "object": "payment",
+        "id": "pay_i2crt5qn76zjfec6sat1",
+        "rail_status": "succeeded",
+        "rail_amount_minor": 2100,
+        "rail_direction": "in",
+        "bank_amount_minor": 2090,
+        "bank_direction": "in",
+        "bank_lines": 1,
+        "category": "amount_mismatch"
+      },
+      {
+        "bank_ref": "bref_t3j76s10n0efxjboup6s",
+        "object": "payment",
+        "id": "pay_t3j76s10n0efxjboup6s",
+        "rail_status": "succeeded",
+        "rail_amount_minor": 2110,
+        "rail_direction": "in",
+        "bank_amount_minor": null,
+        "bank_direction": null,
+        "bank_lines": 0,
+        "category": "missing_at_bank"
+      },
+      {
+        "bank_ref": "bref_6ygk7sbtzu0sv90ums6z",
+        "object": "payment",
+        "id": "pay_6ygk7sbtzu0sv90ums6z",
+        "rail_status": "succeeded",
+        "rail_amount_minor": 2120,
+        "rail_direction": "in",
+        "bank_amount_minor": 4240,
+        "bank_direction": "in",
+        "bank_lines": 2,
+        "category": "duplicate_at_bank"
+      },
+      {
+        "category": "extra_at_bank",
+        "bank_ref": "bref_injected_extra",
+        "object": null,
+        "id": null,
+        "rail_status": null,
+        "rail_amount_minor": null,
+        "rail_direction": null,
+        "bank_amount_minor": 9999,
+        "bank_direction": "in",
+        "bank_lines": 1
+      }
+    ]
+  },
+  "checks": [
+    {
+      "name": "clean run: 35 matched, 0 mismatches",
+      "ok": true,
+      "detail": {
+        "matched": 35,
+        "missing_at_bank": 0,
+        "extra_at_bank": 0,
+        "amount_mismatch": 0,
+        "duplicate_at_bank": 0,
+        "unknown_outcome": 0
+      }
+    },
+    {
+      "name": "each injected change is reported with the right category, and nothing else",
+      "ok": true,
+      "detail": {
+        "got": {
+          "bref_i2crt5qn76zjfec6sat1": "amount_mismatch",
+          "bref_t3j76s10n0efxjboup6s": "missing_at_bank",
+          "bref_6ygk7sbtzu0sv90ums6z": "duplicate_at_bank",
+          "bref_injected_extra": "extra_at_bank"
+        },
+        "counts": {
+          "matched": 32,
+          "missing_at_bank": 1,
+          "extra_at_bank": 1,
+          "amount_mismatch": 1,
+          "duplicate_at_bank": 1,
+          "unknown_outcome": 0
+        }
+      }
+    },
+    {
+      "name": "invariant checker",
+      "ok": true,
+      "detail": {
+        "payments": 30,
+        "payments_succeeded": 30,
+        "payments_pending": 0,
+        "refunds": 5,
+        "ledger_transactions": 36,
+        "ledger_entries": 72,
+        "events": 35,
+        "ledger_sum": 0
+      }
+    }
+  ],
+  "invariants": {
+    "payments": 30,
+    "payments_succeeded": 30,
+    "payments_pending": 0,
+    "refunds": 5,
+    "ledger_transactions": 36,
+    "ledger_entries": 72,
+    "events": 35,
+    "ledger_sum": 0
+  }
+}
