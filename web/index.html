@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="en" data-type="software" data-radius="sharp" data-buttons="arrow" data-motion>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Payments Rail: a simulated payments API for developers</title>
+<meta name="description" content="A simulated payments backend with idempotent payments, a double-entry ledger, signed webhooks, an API gateway and reconciliation against a fake bank, each proven by a test and a failure drill.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Payments Rail: a simulated payments API for developers">
+<meta property="og:description" content="Fifty identical requests, one charge. A ledger that always balances. Webhooks that survive a dead receiver. Simulation only.">
+<meta property="og:image" content="/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#111111">
+<!-- <link rel="canonical" href="https://[the project's domain, once there is one]/"> -->
+<meta name="site-kind" content="software">
+<meta name="page-type" content="software">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@400..700&family=Funnel+Sans:wght@400..600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/system.css">
+<link rel="stylesheet" href="/assets/ui/cards.css">
+<link rel="stylesheet" href="/assets/motion/motion.css">
+<link rel="stylesheet" href="/assets/backgrounds/backgrounds.css">
+<link rel="stylesheet" href="/assets/layout/layout.css">
+<link rel="stylesheet" href="/assets/icons/icon.css">
+<style>
+:root {
+  --p-bg: #111111; --p-surface: #1c1c1c; --p-ink: #f2f2f2; --p-muted: #b5b5b5;
+  --p-accent: #a08672; --p-accent-ink: #111111; --p-action: #a08672; --p-action-ink: #111111;
+  --p-inv-bg: #f2f2f2; --p-inv-surface: #e0e0e0; --p-inv-ink: #111111; --p-inv-muted: #5c5c5c;
+  --p-inv-accent: #a08672; --p-inv-accent-ink: #111111; --p-inv-action: #a08672; --p-inv-action-ink: #111111;
+  --font-display: "Funnel Display", system-ui, sans-serif;
+  --font-text: "Funnel Sans", system-ui, sans-serif;
+  --font-mono: "DM Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --display-weight: 400;
+  --display-tracking: -0.03em;
+  --display-tracking-xl: -0.04em;
+  --ly-scale: 0.98;
+}
+</style>
+<link rel="stylesheet" href="/assets/ui/base.css">
+<link rel="stylesheet" href="/assets/ui/terminal-run/fragment.css">
+<link rel="stylesheet" href="/assets/diagrams/diagram.css">
+<link rel="stylesheet" href="/assets/moments/pinned-chapters/moment.css">
+<script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+<script src="/assets/backgrounds/backgrounds.js"></script>
+<script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
+<link rel="modulepreload" href="/assets/moments/moments.js">
+<link rel="modulepreload" href="/assets/moments/lib.js">
+<link rel="modulepreload" href="/assets/moments/pinned-chapters/moment.js">
+<style>
+/* ---- the rail's own console, as web/console/app.css draws it (graphite rail, bronze mark) ---- */
+.pr { --pr-bg: #f7f6f3; --pr-panel: #ffffff; --pr-line: #e5e2dc; --pr-ink: #191919; --pr-muted: #6b6862; --pr-rail: #161514;
+  --pr-ok: #1d6b47; --pr-bad: #9b2f29; --pr-bronze: #a08672;
+  background: var(--pr-bg); color: var(--pr-ink); border-radius: 8px; overflow: hidden; text-align: left;
+  font: 400 13px/1.45 var(--font-text); box-shadow: 0 0 0 1px rgb(255 255 255 / .1), 0 30px 60px -30px rgb(0 0 0 / .8); }
+.pr .mono, .pr .num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.pr__body { display: grid; grid-template-columns: 172px minmax(0, 1fr); min-height: 420px; }
+.pr__rail { background: var(--pr-rail); color: #a3a09a; padding: 14px 10px; display: grid; align-content: start; gap: 2px; }
+.pr__rail b { display: flex; align-items: center; gap: 8px; color: #f2f2f2; font-weight: 500; padding: 4px 8px 12px; }
+.pr__rail b i { width: 18px; height: 18px; border-radius: 4px; background: var(--pr-bronze); color: #111; display: grid; place-items: center; font: 600 11px/1 var(--font-text); font-style: normal; }
+.pr__rail span { padding: 6px 8px; border-radius: 5px; }
+.pr__rail span.is-on { background: rgb(255 255 255 / .08); color: #fff; }
+.pr__main { padding: 16px 20px; display: grid; align-content: start; gap: 10px; min-width: 0; }
+.pr__head { display: flex; align-items: center; gap: 10px; }
+.pr__head h4 { margin: 0; font: 500 15px/1.3 var(--font-text); }
+.pr__chip { margin-left: auto; padding: 2px 8px; border-radius: 99px; background: #e3efe7; color: var(--pr-ok); font-size: 12px; font-weight: 500; }
+.pr__sub { margin: 0; color: var(--pr-muted); }
+.pr__log { display: grid; border: 1px solid var(--pr-line); border-radius: 6px; background: var(--pr-panel); }
+.pr__row { display: grid; grid-template-columns: 84px 150px 96px minmax(0, 1fr); gap: 12px; padding: 8px 12px; border-top: 1px solid var(--pr-line); align-items: baseline; }
+.pr__row:first-child { border-top: 0; color: var(--pr-muted); font-size: 12px; }
+.pr__row > :last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pr .ok { color: var(--pr-ok); } .pr .bad { color: var(--pr-bad); }
+.pr__row--sum { background: #f3f1ec; font-weight: 500; }
+@media (max-width: 639px) {
+  .pr__body { grid-template-columns: 1fr; } .pr__rail { display: none; }
+  .pr__row { grid-template-columns: 70px 1fr 72px; } .pr__row > :last-child { display: none; }
+}
+.hero__window { background: radial-gradient(90% 70% at 50% 0%, #2a2521 0%, #171513 55%, #111 100%); }
+
+/* ---- small fragments inside the guarantee cards ---- */
+.frag { background: #f7f6f3; color: #191919; border-radius: 6px; padding: 12px 14px; font: 400 13px/1.45 var(--font-text);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / .1), 0 20px 40px -20px rgb(0 0 0 / .7); width: 100%; }
+.frag h5 { margin: 0 0 8px; font: 500 13px/1.3 var(--font-text); color: #6b6862; }
+.frag .r { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-top: 1px solid #e5e2dc; }
+.frag .r:first-of-type { border-top: 0; }
+.frag .r b { font: 500 13px/1.45 var(--font-mono); font-variant-numeric: tabular-nums; }
+.frag .ok { color: #1d6b47; } .frag .bad { color: #9b2f29; } .frag .mono { font-family: var(--font-mono); }
+.g4 .card { --c-text: var(--muted); }
+.g4 .panel { --p-h: 236px; }
+.g4 .stage > .at-rise { --ax: 18px; --ay: 24px; --fit-max: 300px; }
+.g4 > .card { grid-column: 1 / -1; }
+@media (min-width: 1024px) { .g4 > .card { grid-column: auto / span 3; } }
+@media (min-width: 640px) and (max-width: 1023px) { .g4 > .card { grid-column: auto / span 6; } .g4 .panel { --p-h: 200px; } }
+@media (max-width: 639px) { .g4 .panel { --p-h: 150px; } .g4 .frag .r:nth-of-type(n+3) { display: none; } }
+
+/* ---- drill steps: each visual is the drill's own terminal output ---- */
+.mo-pc__visual .ui-term { width: 100%; height: 100%; }
+.mo-pc__visual { background: #0d0d0d; border-radius: var(--r-lg); overflow: hidden; display: grid; align-content: center; padding: var(--s-6); }
+
+/* ---- the load chart: payments a second by concurrent clients ---- */
+.bars { display: grid; gap: 10px; padding: var(--s-6); background: #161514; color: #f2f2f2; border-radius: inherit; }
+.bars h3 { margin: 0 0 var(--s-3); font: 500 var(--t-small)/1.3 var(--font-text); color: var(--muted); }
+.bar { display: grid; grid-template-columns: 92px 1fr 64px; gap: 12px; align-items: center; font: 400 14px/1.3 var(--font-mono); font-variant-numeric: tabular-nums; }
+.bar i { display: block; height: 14px; border-radius: 2px; background: var(--accent); width: var(--w); }
+.bar--b i { background: #6f6a64; }
+.bar span:last-child { text-align: right; }
+.bar--list { grid-template-columns: 1fr auto; border-top: 1px solid #2c2a28; padding-top: 10px; }
+.close__word { line-height: 1.08; }
+@media (max-width: 639px) {
+  main > #drills[data-moment]:not(.is-live) { min-height: 200lvh; }
+  #design .rows { display: none; }
+}
+.legend { display: flex; gap: var(--s-5); font-size: var(--t-small); color: var(--muted); margin-top: var(--s-3); }
+.legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; background: var(--accent); }
+.legend span + span::before { background: #6f6a64; }
+.rows--spec .rows__value { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<!-- deal: hero centred · palette lunar-grey-bronze (near-black ground, bronze accent: made for fintech; reads as a terminal and a ledger book) ·
+     type funnel · radius sharp · nav-centre · footer-columns · close-word · rhythm dark-band · buttons arrow · mark initial ·
+     moment pinned-chapters (the drills) · no effect: the hero frame keeps a still CSS ground -->
+<header class="nav nav--centre">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#top">Skip to content</a>
+    <a class="nav__logo" href="#top"><span class="mark mark--initial" aria-hidden="true">R</span>Payments Rail</a>
+    <nav class="nav__links" aria-label="Main">
+      <div class="nav__item"><a class="nav__link" href="#guarantees">Guarantees</a></div>
+      <div class="nav__item"><a class="nav__link" href="#drills">Drills</a></div>
+      <div class="nav__item"><a class="nav__link" href="#numbers">Numbers</a></div>
+      <div class="nav__item"><a class="nav__link" href="#design">Design</a></div>
+      <div class="nav__item"><a class="nav__link" href="#limits">Limits</a></div>
+    </nav>
+    <div class="nav__actions">
+      <a class="btn btn--primary" href="/console/">Open console</a>
+    </div>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero hero--centred" data-enter aria-labelledby="hero-h">
+    <div class="wrap"><div class="hero-text">
+      <div class="hero__c">
+        <a class="pill" href="#limits"><span>Simulation</span><span class="muted">No real money, cards or bank</span></a>
+        <h1 id="hero-h">Simulated payments API with a ledger</h1>
+        <p class="hero__lead">Idempotent payments, double-entry bookkeeping, signed webhooks and reconciliation against a fake bank. 50 identical requests make one charge, even with the API killed mid-request.</p>
+        <div class="btn-row"><a class="btn btn--primary" href="/console/">Open the console</a><a class="btn btn--secondary" href="#drills">See the drill results</a></div>
+      </div>
+      <div class="hero__window" role="img" aria-label="The Payments Rail console showing one payment of 42.50 dollars: the bank captured it, the ledger debited the customer and credited the merchant, the entries sum to zero, and the webhook was delivered">
+        <div class="ly-piece pr" aria-hidden="true">
+          <div class="pr__body">
+            <div class="pr__rail">
+              <b><i>R</i>Payments Rail</b>
+              <span>Overview</span><span class="is-on">Payments</span><span>Webhooks</span><span>Reconciliation</span><span>Keys</span>
+            </div>
+            <div class="pr__main">
+              <div class="pr__head"><h4>Payment <span class="mono">pay_7f2k9xq4</span></h4><span class="pr__chip">succeeded</span></div>
+              <p class="pr__sub"><span class="num">USD 42.50</span> · Order 1188 · key <span class="mono">order-1188</span> sent 50 times, charged once</p>
+              <div class="pr__log" data-ly-steps="900">
+                <div class="pr__row"><span>Step</span><span>Account</span><span>Amount</span><span>Detail</span></div>
+                <div class="pr__row" data-step><span>Bank</span><span>Simulated bank</span><span class="num ok">captured</span><span class="mono">bref_7f2k9xq4</span></div>
+                <div class="pr__row" data-step><span>Debit</span><span>Customer wallet</span><span class="num">−4,250</span><span>hold released in the same commit</span></div>
+                <div class="pr__row" data-step><span>Credit</span><span>Merchant balance</span><span class="num">+4,250</span><span>entry 2 of 2</span></div>
+                <div class="pr__row pr__row--sum" data-step><span>Sum</span><span>Transaction 1,204</span><span class="num">0</span><span>balanced at COMMIT</span></div>
+                <div class="pr__row" data-step><span>Event</span><span>payment.succeeded</span><span class="num ok">200</span><span>delivered on attempt 1, signed</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div></div>
+  </section>
+
+  <section class="section" id="guarantees" style="--hm: 2" aria-labelledby="guarantees-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="guarantees-h">Payments API guarantees, each with a test</h2>
+        <p>Seven rows in docs/GUARANTEES.md, each mapped to a test on a real Postgres. Four of them:</p>
+      </div>
+      <div class="grid g4">
+        <article class="card card--row">
+          <h3 class="card__title">Payment charges once per key</h3>
+          <p>A twin still in flight gets 409. A different body under the same key gets 422.</p>
+          <div class="panel panel--inset" role="img" aria-label="Fifty parallel requests with one key: one 201, forty-nine 409, one payment">
+            <div class="stage"><div class="at-rise fit"><div class="frag" aria-hidden="true">
+              <h5>50 requests, key dup-0</h5>
+              <div class="r"><span>201 created</span><b>1</b></div>
+              <div class="r"><span>409 in flight</span><b>49</b></div>
+              <div class="r"><span>Payments</span><b class="ok">1</b></div>
+              <div class="r"><span>Bank lines</span><b class="ok">1</b></div>
+            </div></div></div>
+          </div>
+        </article>
+        <article class="card card--row">
+          <h3 class="card__title">Ledger balances every transaction</h3>
+          <p>A deferred trigger refuses an unbalanced commit; entries cannot be edited or deleted.</p>
+          <div class="panel panel--inset" role="img" aria-label="A refund transaction: merchant debited 700, customer credited 700, sum zero">
+            <div class="stage"><div class="at-rise fit"><div class="frag" aria-hidden="true">
+              <h5>Refund re_c41x, 2 entries</h5>
+              <div class="r"><span>Merchant balance</span><b class="bad">−700</b></div>
+              <div class="r"><span>Customer wallet</span><b>+700</b></div>
+              <div class="r"><span>Sum</span><b class="ok">0</b></div>
+              <div class="r"><span>UPDATE entries</span><b class="bad">refused</b></div>
+            </div></div></div>
+          </div>
+        </article>
+        <article class="card card--row">
+          <h3 class="card__title">Webhook delivers each event</h3>
+          <p>HMAC-SHA256 over the timestamp and raw body, backoff, dead letters, then replay.</p>
+          <div class="panel panel--inset" role="img" aria-label="A delivery that failed with HTTP 500 three times, then succeeded with 200">
+            <div class="stage"><div class="at-rise fit"><div class="frag" aria-hidden="true">
+              <h5>evt_pay_7f2k…_succeeded</h5>
+              <div class="r"><span>Attempt 1</span><b class="bad">500</b></div>
+              <div class="r"><span>Attempt 2, +0.3 s</span><b class="bad">500</b></div>
+              <div class="r"><span>Attempt 3, +0.6 s</span><b class="bad">500</b></div>
+              <div class="r"><span>Replay</span><b class="ok">200</b></div>
+            </div></div></div>
+          </div>
+        </article>
+        <article class="card card--row">
+          <h3 class="card__title">Reconciliation reports bank mismatches</h3>
+          <p>Missing, extra, duplicate and wrong-amount bank lines, matched by bank reference.</p>
+          <div class="panel panel--inset" role="img" aria-label="A reconciliation run: thirty-one matched, one amount mismatch, one missing at the bank, one duplicate">
+            <div class="stage"><div class="at-rise fit"><div class="frag" aria-hidden="true">
+              <h5>Reconciliation run (drill)</h5>
+              <div class="r"><span>Matched</span><b class="ok">32</b></div>
+              <div class="r"><span>Amount mismatch</span><b class="bad">1</b></div>
+              <div class="r"><span>Missing at bank</span><b class="bad">1</b></div>
+              <div class="r"><span>Duplicate line</span><b class="bad">1</b></div>
+            </div></div></div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="drills" style="--h: 2; --hm: 2" data-moment="pinned-chapters" aria-labelledby="drills-h">
+    <div class="wrap mo-pc__grid">
+      <div class="mo-pc__text">
+        <h2 id="drills-h">Failure drills for the payments API</h2>
+        <ol class="mo-pc__steps">
+          <li class="mo-pc__step">
+            <h3>Kill the API at four crash points</h3>
+            <p>It SIGKILLs itself after the key, the hold, the bank call and before commit. Every retry ends with one charge.</p>
+            <figure class="mo-pc__visual"><div class="ui ui-panel ui-term" data-ui="terminal-run" role="img" aria-label="npm run drill:kill passed: four crash points and three random kills under load, zero conflicts">
+              <div class="ui-term__head"><span class="ui-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="ui-term__title">J_PaymentsRail</span><span class="ui-meta">zsh</span><span class="ui-spacer"></span></div>
+              <div class="ui-term__screen"><div class="ui-term__track" aria-hidden="true">
+                <div class="ui-term__ln ui-term__cmd"><span class="ui-term__sig">$</span><span class="ui-term__typed">npm run drill:kill</span></div>
+                <div class="ui-term__ln ui-term__log"><span class="ui-term__path">after_pending: 1 succeeded</span><span class="ui-term__t">1.9 s</span></div>
+                <div class="ui-term__ln ui-term__log"><span class="ui-term__path">after_bank: 1 succeeded</span><span class="ui-term__t">1.8 s</span></div>
+                <div class="ui-term__ln ui-term__log"><span class="ui-term__path">4,311 requests, 3 kills</span><span class="ui-term__t">0 conflicts</span></div>
+                <div class="ui-term__ln ui-term__done"><b>PASSED</b><span class="ui-term__dim">invariants hold</span></div>
+              </div></div>
+            </div></figure>
+          </li>
+          <li class="mo-pc__step">
+            <h3>Take the simulated bank down three ways</h3>
+            <p>A 503 fails cleanly. A hang is voided at the bank. A lost reply is settled from the bank's record.</p>
+            <figure class="mo-pc__visual"><div class="ui ui-panel ui-term" data-ui="terminal-run" role="img" aria-label="npm run drill:bank-outage passed: ledger unchanged during the outage, voided references never captured">
+              <div class="ui-term__head"><span class="ui-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="ui-term__title">J_PaymentsRail</span><span class="ui-meta">zsh</span><span class="ui-spacer"></span></div>
+              <div class="ui-term__screen"><div class="ui-term__track" aria-hidden="true">
+                <div class="ui-term__ln ui-term__cmd"><span class="ui-term__sig">$</span><span class="ui-term__typed">npm run drill:bank-outage</span></div>
+                <div class="ui-term__ln ui-term__log"><span class="ui-term__path">bank 503: ledger unchanged</span><span class="ui-term__t">20 of 20</span></div>
+                <div class="ui-term__ln ui-term__log"><span class="ui-term__path">bank hang: voided, never captured</span><span class="ui-term__t">5 of 5</span></div>
+                <div class="ui-term__ln ui-term__log"><span class="ui-term__path">lost reply: recovered</span><span class="ui-term__t">5 of 5</span></div>
+                <div class="ui-term__ln ui-term__done"><b>PASSED</b><span class="ui-term__dim">10 checks</span></div>
+              </div></div>
+            </div></figure>
+          </li>
+          <li class="mo-pc__step">
+            <h3>Fail the webhook receiver until dead letters</h3>
+            <p>Six attempts each with growing gaps, then one replay delivers all twenty events, each processed once.</p>
+            <figure class="mo-pc__visual"><div class="ui ui-panel ui-term" data-ui="terminal-run" role="img" aria-label="npm run drill:webhook-down passed: 20 deliveries dead-lettered, replayed and delivered once each">
+              <div class="ui-term__head"><span class="ui-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="ui-term__title">J_PaymentsRail</span><span class="ui-meta">zsh</span><span class="ui-spacer"></span></div>
+              <div class="ui-term__screen"><div class="ui-term__track" aria-hidden="true">
+                <div class="ui-term__ln ui-term__cmd"><span class="ui-term__sig">$</span><span class="ui-term__typed">npm run drill:webhook-down</span></div>
+                <div class="ui-term__ln ui-term__log"><span class="ui-term__path">120 attempts answered 500</span><span class="ui-term__t">20 dead</span></div>
+                <div class="ui-term__ln ui-term__log"><span class="ui-term__path">replay_dead</span><span class="ui-term__t">20 replayed</span></div>
+                <div class="ui-term__ln ui-term__log"><span class="ui-term__path">receiver unique events</span><span class="ui-term__t">20</span></div>
+                <div class="ui-term__ln ui-term__done"><b>PASSED</b><span class="ui-term__dim">settled</span></div>
+              </div></div>
+            </div></figure>
+          </li>
+        </ol>
+      </div>
+      <div class="mo-pc__visuals frame"></div>
+    </div>
+  </section>
+
+  <section class="section" id="numbers" style="--hm: 2" aria-labelledby="numbers-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="numbers-h">Load test of the payments API on one laptop</h2>
+        <p>Apple M5, Node 26, Postgres 16 with fsync on, the bank as its own process. Every payment takes the full path.</p>
+      </div>
+      <div class="grid grid--top">
+        <div class="span-5">
+          <ul class="rows rows--spec">
+            <li><span class="rows__name">Payments a second, peak</span><span class="rows__value" data-n="peak">1,837</span></li>
+            <li><span class="rows__name">p99 at that peak</span><span class="rows__value" data-n="p99">13.9 ms</span></li>
+            <li><span class="rows__name">Reads a second, peak</span><span class="rows__value">5,656</span></li>
+            <li><span class="rows__name">Errors in 164,357 payments</span><span class="rows__value">0</span></li>
+          </ul>
+          <p class="measure" style="margin-top: var(--s-6)">Past 16 clients paying one merchant, throughput falls from 1,428 to 557 a second at 64 clients: every payment credits that merchant's single balance row. Spread over 16 merchants it stays above 1,500 up to 256 clients. One 10 s run per point.</p>
+        </div>
+        <div class="span-6 start-7">
+          <div class="panel" role="img" aria-label="Payments a second by concurrent clients, one merchant against sixteen merchants">
+            <div class="bars" aria-hidden="true" data-bars>
+              <h3>Payments a second by concurrent clients</h3>
+              <div class="bar"><span>1 client</span><i style="--w: 25%"></i><span>453</span></div>
+              <div class="bar"><span>16 clients</span><i style="--w: 78%"></i><span>1,428</span></div>
+              <div class="bar"><span>64 clients</span><i style="--w: 30%"></i><span>557</span></div>
+              <div class="bar"><span>256 clients</span><i style="--w: 42%"></i><span>775</span></div>
+              <div class="bar bar--b"><span>16, spread</span><i style="--w: 100%"></i><span>1,837</span></div>
+              <div class="bar bar--b"><span>256, spread</span><i style="--w: 82%"></i><span>1,515</span></div>
+              <div class="legend"><span>One merchant</span><span>16 merchants</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section ground-inverse" id="design" aria-labelledby="design-h">
+    <div class="wrap">
+      <div class="grid grid--top">
+        <div class="span-5 stack-5">
+          <h2 id="design-h">Payment, ledger and event in one commit</h2>
+          <p>The gateway checks the key, the bucket and the quota. Finalize then writes the status, both ledger entries, the outbox event and the stored response together, or nothing.</p>
+          <p>Webhooks reuse Knock from the Backbeat project, unchanged.</p>
+          <ul class="rows rows--spec">
+            <li><span class="rows__name">Payment status</span><span class="rows__value">1 commit</span></li>
+            <li><span class="rows__name">Ledger entries</span><span class="rows__value">2, sum 0</span></li>
+            <li><span class="rows__name">Outbox event</span><span class="rows__value">1 commit</span></li>
+            <li><span class="rows__name">Stored response</span><span class="rows__value">1 commit</span></li>
+          </ul>
+        </div>
+        <div class="span-6 start-7">
+          <div class="panel"><div class="dg" data-diagram='{"layout":"lanes","alt":"A request passes the gateway, then one Postgres transaction writes the ledger entries, the outbox event and the idempotency response together.","curve":"curve","input":{"label":"Gateway","icon":"nodejs","sub":"key, bucket, quota"},"core":{"label":"Finalize","icon":"postgresql","sub":"one transaction"},"lanes":[{"label":"Ledger","icon":"ui:lock","sub":"2 entries, sum 0","done":true},{"label":"Outbox","icon":"ui:bell","sub":"Knock emit","done":true},{"label":"Response","icon":"ui:check","sub":"stored under the key","done":true}]}'></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="limits" style="--hm: 2" aria-labelledby="limits-h">
+    <div class="wrap">
+      <div class="section-head"><h2 id="limits-h">Limits of the simulated payments rail</h2></div>
+      <div class="grid grid--top">
+        <div class="span-6 stack-5 faq">
+          <div class="faq__item"><h3>Does the payments rail move money?</h3><p>No. The bank is a process in this repository that fails on purpose. There are no cards and nothing here is PCI compliant.</p></div>
+          <div class="faq__item"><h3>Who is the payments rail for?</h3><p>Engineers who want to see idempotency, outbox delivery and reconciliation working under crashes, with the drills to rerun.</p></div>
+          <div class="faq__item"><h3>What breaks first in the API under load?</h3><p>One merchant's balance row. Sharding that balance into several rows is the next step and is not built.</p></div>
+        </div>
+        <div class="span-6">
+          <div class="panel"><div class="bars" role="img" aria-label="Not built: card networks, chargebacks, currency exchange, fraud scoring, KYC; each currency is a separate ledger">
+            <h3>What is out of scope</h3>
+            <div class="bar bar--list"><span>Card networks</span><span>not built</span></div>
+            <div class="bar bar--list"><span>Chargebacks</span><span>not built</span></div>
+            <div class="bar bar--list"><span>Currency exchange</span><span>not built</span></div>
+            <div class="bar bar--list"><span>Fraud scoring</span><span>not built</span></div>
+            <div class="bar bar--list"><span>KYC</span><span>not built</span></div>
+            <div class="bar bar--list"><span>Each currency</span><span>own ledger</span></div>
+          </div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer closing footer--columns" id="contact" aria-labelledby="close-h">
+  <div class="wrap">
+    <div class="closing__cta close--word">
+      <div class="section-head--split">
+        <div><h2 id="close-h">Open the console</h2><p class="t-lead">Run npm run seed first and every screen has data.</p></div>
+        <a class="btn btn--primary" href="/console/">Open the console<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+      </div>
+      <p class="close__word" aria-hidden="true">Payments</p>
+    </div>
+    <div class="closing__links">
+      <div class="grid">
+        <div class="span-4 stack-4">
+          <a class="footer__mark" href="#top"><span class="mark mark--initial" aria-hidden="true">R</span>Payments Rail</a>
+          <p class="footer__lede">A portfolio project and a simulation: no real money, cards or bank.</p>
+        </div>
+        <div class="span-2 start-7 footer__col"><h3>Proof</h3><ul><li><a href="#guarantees">Guarantees</a></li><li><a href="#drills">Drills</a></li><li><a href="#numbers">Numbers</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Design</h3><ul><li><a href="#design">One commit</a></li><li><a href="#limits">Limits</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Console</h3><ul><li><a href="/console/#/payments">Payments</a></li><li><a href="/console/#/reconciliation">Reconciliation</a></li></ul></div>
+      </div>
+      <div class="footer__legal">
+        <span>&copy; 2026 Payments Rail, a portfolio project on Postgres 16</span>
+        <div class="socials"></div>
+      </div>
+    </div>
+  </div>
+</footer>
+<script type="module" src="/assets/system.js"></script>
+<script type="module" src="/assets/motion/motion.js"></script>
+<script type="module" src="/assets/layout/layout.js"></script>
+<script type="module" src="/assets/diagrams/mount.js"></script>
+<script type="module" src="/assets/moments/moments.js"></script>
+</body>
+</html>
