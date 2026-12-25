@@ -36,8 +36,8 @@
     "pg:down": "bash scripts/pg-local.sh stop"
   },
   "dependencies": {
-    "@backbeat/core": "file:../27_Backbeat/packages/core",
-    "@backbeat/knock": "file:../27_Backbeat/packages/knock",
+    "@backbeat/core": "file:../../27_Backbeat/code/packages/core",
+    "@backbeat/knock": "file:../../27_Backbeat/code/packages/knock",
     "@fastify/static": "^11.0.0",
     "fastify": "^5.12.8",
     "pg": "^8.23.1",

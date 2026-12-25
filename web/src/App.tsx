@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
-import { ago, api, ApiError, money, signed, token, when } from "./api";
+import { ago, api, ApiError, isMerchantKey, merchantApi, money, signed, token, when } from "./api";
 
 type Route = { page: string; id?: string };
 const parse = (): Route => {
@@ -381,6 +381,67 @@ function Merchants() {
 
 // ---------------------------------------------------------------------------------------------
 
+/** Merchant view: create and revoke the signed-in merchant's own API keys. */
+const ALL_SCOPES = ["read", "write", "refund"] as const;
+function MyKeys() {
+  const keys = useData<{ data: any[] }>("/keys");
+  const [scopes, setScopes] = useState<string[]>(["read"]);
+  const [label, setLabel] = useState("");
+  const [msg, setMsg] = useState<string | null>(null);
+  const [fresh, setFresh] = useState<string | null>(null);
+  const [err, setErr] = useState<Error>();
+  const read = merchantApi;
+  const create = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      setErr(undefined);
+      const k = await read<any>("POST", "/keys", { scopes, ...(label ? { label } : {}) });
+      setFresh(k.key);
+      setMsg("New key created. It is shown once; only its prefix and SHA-256 digest are stored.");
+      setLabel("");
+      keys.reload();
+    } catch (x) {
+      setErr(x as Error);
+    }
+  };
+  const revoke = async (id: string) => {
+    try {
+      setErr(undefined);
+      await read("POST", `/keys/${id}/revoke`, {});
+      setFresh(null);
+      setMsg("Key revoked. It stops working on the next request.");
+      keys.reload();
+    } catch (x) {
+      setErr(x as Error);
+    }
+  };
+  return (
+    <>
+      <h1>API keys</h1>
+      <p className="muted">Simulation only. Keys act on this merchant's data and nothing else. A key can only create keys with scopes it already has.</p>
+      <Err e={err ?? keys.error} />
+      {msg && <p role="status" className="note">{msg}{fresh && <><br /><span className="mono">{fresh}</span></>}</p>}
+      <form className="inline" onSubmit={create}>
+        <fieldset><legend>New key</legend>
+          {ALL_SCOPES.map((s) => (
+            <label key={s}><input type="checkbox" checked={scopes.includes(s)} onChange={(e) => setScopes(e.target.checked ? [...scopes, s] : scopes.filter((x) => x !== s))} /> {s}</label>
+          ))}
+          <label>Label<input value={label} maxLength={100} onChange={(e) => setLabel(e.target.value)} /></label>
+          <button type="submit" disabled={scopes.length === 0}>Create key</button>
+        </fieldset>
+      </form>
+      {keys.data && (
+        <div className="scroll"><table>
+          <thead><tr><th>Prefix</th><th>Label</th><th>Scopes</th><th className="r">Rate/s</th><th>Last used</th><th>State</th><th></th></tr></thead>
+          <tbody>{keys.data.data.map((k) => (
+            <tr key={k.id}><td className="mono">{k.key_prefix}</td><td>{k.label ?? "—"}</td><td>{(k.scopes ?? []).join(", ")}</td><td className="r num">{k.rate_per_sec}</td><td>{ago(k.last_used_at)}</td><td>{k.revoked_at ? <Status s="revoked" /> : <Status s="active" />}</td><td>{!k.revoked_at && <button onClick={() => revoke(k.id)}>Revoke</button>}</td></tr>
+          ))}</tbody>
+        </table></div>
+      )}
+    </>
+  );
+}
+
 function SignIn({ onDone }: { onDone: () => void }) {
   const [v, setV] = useState("");
   const [err, setErr] = useState<string>();
@@ -388,7 +449,8 @@ function SignIn({ onDone }: { onDone: () => void }) {
     e.preventDefault();
     token.set(v);
     try {
-      await api("GET", "/overview");
+      if (isMerchantKey(v)) await merchantApi("GET", "/keys");
+      else await api("GET", "/overview");
       onDone();
     } catch (x) {
       token.clear();
@@ -398,10 +460,10 @@ function SignIn({ onDone }: { onDone: () => void }) {
   return (
     <main className="signin">
       <span className="brand"><i>R</i> Payments Rail</span>
-      <h1>Operator console</h1>
-      <p className="muted">Simulation only. No real money, cards or bank. Enter the operator token the API was started with (ADMIN_TOKEN). It is kept in this tab's sessionStorage only.</p>
+      <h1>Console</h1>
+      <p className="muted">Simulation only. No real money, cards or bank. Sign in with a merchant API key (prk_...) to manage your keys, or with the operator token the API was started with (ADMIN_TOKEN). It is kept in this tab's sessionStorage only.</p>
       <form onSubmit={submit}>
-        <label>Operator token<input type="password" value={v} onChange={(e) => setV(e.target.value)} autoComplete="off" required /></label>
+        <label>API key or operator token<input type="password" value={v} onChange={(e) => setV(e.target.value)} autoComplete="off" required /></label>
         <button type="submit">Sign in</button>
         {err && <p className="err" role="alert">{err}</p>}
       </form>
@@ -418,21 +480,23 @@ export function App() {
     return () => removeEventListener("hashchange", f);
   }, []);
   if (!authed) return <SignIn onDone={() => setAuthed(true)} />;
+  const merchant = isMerchantKey(token.get());
   const page =
     route.page === "payments" ? <Payments id={route.id} /> :
     route.page === "deliveries" ? <Deliveries /> :
     route.page === "reconciliation" ? <Reconciliation /> :
     route.page === "merchants" ? <Merchants /> : <Overview />;
+  const links: Array<[string, string]> = merchant ? [["keys", "API keys"]] : NAV;
   return (
     <div className="shell">
       <nav className="rail" aria-label="Console">
         <span className="brand"><i>R</i> Payments Rail</span>
         <span className="sim">Simulation</span>
-        {NAV.map(([k, label]) => <a key={k} href={`#/${k}`} aria-current={route.page === k ? "page" : undefined}>{label}</a>)}
+        {links.map(([k, label]) => <a key={k} href={`#/${k}`} aria-current={route.page === k ? "page" : undefined}>{label}</a>)}
         <a className="out" href="#/" onClick={() => { token.clear(); setAuthed(false); }}>Sign out</a>
         <a className="out" href="/">Landing page</a>
       </nav>
-      <main className="main">{page}</main>
+      <main className="main">{merchant ? <MyKeys /> : page}</main>
     </div>
   );
 }

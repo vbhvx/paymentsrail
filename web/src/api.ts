@@ -36,8 +36,11 @@ export class ApiError extends Error {
   }
 }
 
-export async function api<T = any>(method: string, path: string, body?: unknown): Promise<T> {
-  const res = await fetch(`/admin${path}`, {
+/** A merchant signs in with an API key (prk_...); anything else is the operator token. */
+export const isMerchantKey = (t: string | null) => !!t && t.startsWith("prk_");
+
+export async function api<T = any>(method: string, path: string, body?: unknown, base = "/admin"): Promise<T> {
+  const res = await fetch(`${base}${path}`, {
     method,
     headers: { authorization: `Bearer ${token.get() ?? ""}`, ...(body !== undefined ? { "content-type": "application/json" } : {}) },
     body: body === undefined ? undefined : JSON.stringify(body),
@@ -62,3 +65,6 @@ export const ago = (iso: string | null | undefined) => {
   if (s < 3600) return `${Math.round(s / 60)} min ago`;
   return `${Math.round(s / 3600)} h ago`;
 };
+
+/** Merchant calls to /v1 with the key the merchant signed in with. */
+export const merchantApi = <T = any>(method: string, path: string, body?: unknown) => api<T>(method, path, body, "/v1");

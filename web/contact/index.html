@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contact | Payments Rail (simulation)</title>
+<meta name="description" content="Get in touch about Payments Rail.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@400..700&family=Funnel+Sans:wght@400..600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/site.css">
+</head>
+<body>
+<header class="top"><div class="wrap bar">
+<a class="logo" href="/"><i aria-hidden="true">R</i>Payments Rail</a>
+<nav aria-label="Main"><a href="/explore/">Explore</a><a href="/pricing/">Pricing</a><a href="/about/">About</a><a href="/contact/" aria-current="page">Contact</a><a href="/docs/">Docs</a></nav>
+<a class="btn" href="/console/">Open console</a>
+</div></header>
+<main class="wrap page">
+
+<h1>Contact</h1>
+<p class="lead">Messages are not stored by this app. The form opens your mail program with the message filled in.</p>
+<form id="contact-form" class="form" action="mailto:" method="get" enctype="text/plain">
+<label>Your email<input type="email" name="from" required autocomplete="email"></label>
+<label>Subject<input type="text" name="subject" value="Payments Rail question" required></label>
+<label>Message<textarea name="body" rows="6" required></textarea></label>
+<button class="btn" type="submit">Open in mail program</button>
+<p class="muted" id="contact-note">No inbox address is configured in this build. Set the recipient in the form's data-to attribute before publishing.</p>
+</form>
+<script>
+(function(){var f=document.getElementById('contact-form');f.addEventListener('submit',function(e){e.preventDefault();var d=new FormData(f);var to=f.getAttribute('data-to')||'';location.href='mailto:'+to+'?subject='+encodeURIComponent(d.get('subject'))+'&body='+encodeURIComponent('From: '+d.get('from')+'\n\n'+d.get('body'));});})();
+</script>
+</main>
+<section class="cta"><div class="wrap">
+<h2>Try it against the simulation</h2>
+<p>No real money, cards or bank. Open the console, sign in with an API key and create or revoke keys.</p>
+<a class="btn" href="/console/">Open the console</a> <a class="btn btn--ghost" href="/docs/">Read the docs</a>
+</div></section>
+<footer class="foot"><div class="wrap">Payments Rail is a simulation. <a href="/">Home</a> · <a href="/explore/">Explore</a> · <a href="/pricing/">Pricing</a> · <a href="/about/">About</a> · <a href="/contact/">Contact</a> · <a href="/docs/">Docs</a></div></footer>
+</body>
+</html>

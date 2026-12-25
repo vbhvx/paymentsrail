@@ -152,6 +152,28 @@ export function buildApp(deps: { pool: Pool; bank: Bank; config: AppConfig; befo
       return send(reply, await createTopup(d, c, Id.parse(req.params.id), TopupBody.parse(req.body)));
     });
 
+    // Own API keys (merchant console). A key can only mint keys that are no stronger than itself and can only
+    // list or revoke keys of its own merchant; the secret is shown once, as with the operator route.
+    v1.get("/keys", { config: { scope: "read" } }, async (req) => ({ data: await listKeys(pool, mid(req)) }));
+    v1.post("/keys", { config: { scope: "write" } }, async (req, reply) => {
+      const b = KeyBody.parse(req.body);
+      const id = req.identity!;
+      if (b.scopes.some((s) => !id.scopes.includes(s))) throw new ApiError(403, "insufficient_scope", "a key cannot create a key with scopes it does not have");
+      const k = await createKey(pool, id.merchantId, {
+        scopes: b.scopes,
+        ratePerSec: Math.min(b.rate_per_sec ?? id.ratePerSec, id.ratePerSec),
+        burst: Math.min(b.burst ?? id.burst, id.burst),
+        label: b.label,
+      });
+      return reply.code(201).send({ ...k, note: "the key is shown once; only its prefix and SHA-256 digest are stored" });
+    });
+    v1.post<{ Params: { id: string } }>("/keys/:id/revoke", { config: { scope: "write" } }, async (req) => {
+      const own = await pool.query("SELECT 1 FROM api_keys WHERE id = $1 AND merchant_id = $2", [Id.parse(req.params.id), mid(req)]);
+      if (!own.rows[0]) throw notFound("api key");
+      await revokeKey(pool, req.params.id);
+      return { revoked: true };
+    });
+
     // Payments and refunds
     v1.post("/payments", { config: { scope: "write" } }, async (req, reply) => {
       const c = ctx(req);

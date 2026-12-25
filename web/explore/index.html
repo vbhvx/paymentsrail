@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Explore | Payments Rail (simulation)</title>
+<meta name="description" content="What the simulated Payments Rail covers: payments, ledger, webhooks, gateway, bank and reconciliation.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@400..700&family=Funnel+Sans:wght@400..600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/site.css">
+</head>
+<body>
+<header class="top"><div class="wrap bar">
+<a class="logo" href="/"><i aria-hidden="true">R</i>Payments Rail</a>
+<nav aria-label="Main"><a href="/explore/" aria-current="page">Explore</a><a href="/pricing/">Pricing</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/docs/">Docs</a></nav>
+<a class="btn" href="/console/">Open console</a>
+</div></header>
+<main class="wrap page">
+
+<h1>Explore</h1>
+<p class="lead">Six parts, each proven by a test and a failure drill. Everything is simulated.</p>
+<div class="grid">
+<article class="card"><h3>Idempotent payments</h3><p>Send the same Idempotency-Key fifty times and the charge happens once. A reused key with a different body is refused.</p></article>
+<article class="card"><h3>Double-entry ledger</h3><p>Every payment, refund and top-up posts balanced entries. The invariant checker proves the ledger sums to zero.</p></article>
+<article class="card"><h3>Signed webhooks</h3><p>HMAC-signed events, retried with backoff, dead-lettered after the limit and replayable with the same id and bytes.</p></article>
+<article class="card"><h3>API gateway</h3><p>Prefixed keys with read, write and refund scopes, a token bucket per key and a daily quota per merchant.</p></article>
+<article class="card"><h3>Simulated bank</h3><p>A separate process that can be slow, fail or lose a response, so the unhappy paths are real.</p></article>
+<article class="card"><h3>Reconciliation</h3><p>Compare the ledger with the bank's records and list every mismatch.</p></article>
+</div>
+<p><a href="/docs/">Read the API docs</a> or <a href="/console/">open the console</a>.</p>
+</main>
+<section class="cta"><div class="wrap">
+<h2>Try it against the simulation</h2>
+<p>No real money, cards or bank. Open the console, sign in with an API key and create or revoke keys.</p>
+<a class="btn" href="/console/">Open the console</a> <a class="btn btn--ghost" href="/docs/">Read the docs</a>
+</div></section>
+<footer class="foot"><div class="wrap">Payments Rail is a simulation. <a href="/">Home</a> · <a href="/explore/">Explore</a> · <a href="/pricing/">Pricing</a> · <a href="/about/">About</a> · <a href="/contact/">Contact</a> · <a href="/docs/">Docs</a></div></footer>
+</body>
+</html>

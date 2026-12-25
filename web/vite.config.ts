@@ -13,7 +13,7 @@ export default defineConfig({
     outDir: resolve(import.meta.dirname, "../dist/web"),
     emptyOutDir: true,
     assetsDir: "_app", // public/assets holds the landing page's design kit
-    rollupOptions: { input: { index: resolve(import.meta.dirname, "index.html"), console: resolve(import.meta.dirname, "console/index.html") } },
+    rollupOptions: { input: { index: resolve(import.meta.dirname, "index.html"), console: resolve(import.meta.dirname, "console/index.html"), ...Object.fromEntries(["explore", "pricing", "about", "contact", "docs"].map((p) => [p, resolve(import.meta.dirname, `${p}/index.html`)])) } },
   },
   server: { proxy: { "/v1": api, "/admin": api, "/healthz": api } },
 });

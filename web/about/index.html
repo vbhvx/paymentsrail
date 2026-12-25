@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About | Payments Rail (simulation)</title>
+<meta name="description" content="What Payments Rail is and the principles behind it.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@400..700&family=Funnel+Sans:wght@400..600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/site.css">
+</head>
+<body>
+<header class="top"><div class="wrap bar">
+<a class="logo" href="/"><i aria-hidden="true">R</i>Payments Rail</a>
+<nav aria-label="Main"><a href="/explore/">Explore</a><a href="/pricing/">Pricing</a><a href="/about/" aria-current="page">About</a><a href="/contact/">Contact</a><a href="/docs/">Docs</a></nav>
+<a class="btn" href="/console/">Open console</a>
+</div></header>
+<main class="wrap page">
+
+<h1>About</h1>
+<p class="lead">Payments Rail is a simulated payments backend built to show how the hard parts of money movement are made safe. It moves no real money and talks to no real bank.</p>
+<h2>Principles</h2>
+<ul>
+<li><b>Retries are safe.</b> A request can be sent twice and charge once.</li>
+<li><b>The books balance.</b> Every movement is a pair of ledger entries; an invariant checker says so out loud.</li>
+<li><b>Failure is a feature to test.</b> The bank and the webhook receiver are separate processes that are killed in drills.</li>
+<li><b>Honest limits.</b> It is a simulation, and the docs say what it does not cover.</li>
+</ul>
+<h2>Who it is for</h2>
+<p>Developers who want to read, run and break a payments system. It is API-first: merchants are identified by API keys, so there are no end-user accounts, sign-up forms or billing screens.</p>
+</main>
+<section class="cta"><div class="wrap">
+<h2>Try it against the simulation</h2>
+<p>No real money, cards or bank. Open the console, sign in with an API key and create or revoke keys.</p>
+<a class="btn" href="/console/">Open the console</a> <a class="btn btn--ghost" href="/docs/">Read the docs</a>
+</div></section>
+<footer class="foot"><div class="wrap">Payments Rail is a simulation. <a href="/">Home</a> · <a href="/explore/">Explore</a> · <a href="/pricing/">Pricing</a> · <a href="/about/">About</a> · <a href="/contact/">Contact</a> · <a href="/docs/">Docs</a></div></footer>
+</body>
+</html>

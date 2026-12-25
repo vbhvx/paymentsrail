@@ -28,6 +28,7 @@ field (`insufficient_funds`, `insufficient_merchant_balance`, `bank_unavailable`
 | `GET /balance` | read | merchant balance |
 | `POST /webhook_endpoints`, `GET /webhook_endpoints` | write, read | the signing secret is returned once |
 | `POST /webhook_endpoints/:id/replay_dead` | write | re-enqueue every dead delivery of the endpoint |
+| `GET /keys`, `POST /keys`, `POST /keys/:id/revoke` | read, write, write | the merchant's own keys; a key can only mint keys with scopes (and a rate) no stronger than its own; the secret is shown once |
 | `GET /events`, `GET /events/:id`, `POST /events/:id/replay` | read, write | replay sends the same id and byte-identical body |
 
 ## Webhook contract

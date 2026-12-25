@@ -31,3 +31,4 @@ th, td { padding: 8px 12px; text-align: left; border-top: 1px solid var(--line);
 .err { color: var(--bad); } .actions { padding-left: 18px; } .block { background: var(--panel); border: 1px solid var(--line); padding: 12px; overflow: auto; }
 .signin { max-width: 420px; margin: 12vh auto; padding: 0 20px; } .signin .brand { color: var(--ink); padding: 0 0 16px; } .signin label { display: grid; gap: 6px; margin-bottom: 12px; } .signin form p { margin: 10px 0 0; }
 @media (max-width: 760px) { .shell { grid-template-columns: 1fr; } .rail { position: static; height: auto; flex-direction: row; flex-wrap: wrap; } .rail .out { margin-top: 0; } .sim { display: none; } .main { padding: 20px 16px 48px; } }
+.inline fieldset { display: flex; flex-wrap: wrap; gap: 14px; align-items: end; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); margin: 0 0 14px; padding: 12px 16px; } .inline label { display: grid; gap: 4px; }

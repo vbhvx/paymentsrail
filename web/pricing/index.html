@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pricing | Payments Rail (simulation)</title>
+<meta name="description" content="Simulated usage tiers for Payments Rail. Nothing is charged.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@400..700&family=Funnel+Sans:wght@400..600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/site.css">
+</head>
+<body>
+<header class="top"><div class="wrap bar">
+<a class="logo" href="/"><i aria-hidden="true">R</i>Payments Rail</a>
+<nav aria-label="Main"><a href="/explore/">Explore</a><a href="/pricing/" aria-current="page">Pricing</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/docs/">Docs</a></nav>
+<a class="btn" href="/console/">Open console</a>
+</div></header>
+<main class="wrap page">
+
+<h1>Pricing</h1>
+<p class="lead">There is no billing. The tiers below are the daily request quotas an operator can give a merchant. They are usage limits, not feature gates, and nothing is ever charged.</p>
+<div class="grid">
+<article class="card"><h3>Sandbox</h3><p class="price">Free</p><ul><li>1,000 requests per day</li><li>10 requests per second per key</li><li>All endpoints</li></ul><a class="btn" href="/console/">Open console</a></article>
+<article class="card card--hi"><h3>Growth</h3><p class="price">Simulated</p><ul><li>100,000 requests per day (the default)</li><li>50 requests per second per key</li><li>All endpoints</li></ul><a class="btn" href="/console/">Open console</a></article>
+<article class="card"><h3>Scale</h3><p class="price">Simulated</p><ul><li>1,000,000 requests per day</li><li>500 requests per second per key</li><li>All endpoints</li></ul><a class="btn" href="/console/">Open console</a></article>
+</div>
+<p class="muted">A merchant's daily quota is set by the operator when the merchant is created (<code>daily_quota</code>); each key has its own <code>rate_per_sec</code> and <code>burst</code>. Merchants are created by an operator, so there is no plan checkout.</p>
+</main>
+<section class="cta"><div class="wrap">
+<h2>Try it against the simulation</h2>
+<p>No real money, cards or bank. Open the console, sign in with an API key and create or revoke keys.</p>
+<a class="btn" href="/console/">Open the console</a> <a class="btn btn--ghost" href="/docs/">Read the docs</a>
+</div></section>
+<footer class="foot"><div class="wrap">Payments Rail is a simulation. <a href="/">Home</a> · <a href="/explore/">Explore</a> · <a href="/pricing/">Pricing</a> · <a href="/about/">About</a> · <a href="/contact/">Contact</a> · <a href="/docs/">Docs</a></div></footer>
+</body>
+</html>
